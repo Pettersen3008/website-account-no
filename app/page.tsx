@@ -1,102 +1,172 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  createValidAccountNumberMod11,
+  validateAccountNoMod11,
+  formatAccountNumber
+} from "@/lib/account-number";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [generatedNumber, setGeneratedNumber] = useState<string>("");
+  const [validationInput, setValidationInput] = useState<string>("");
+  const [validationResult, setValidationResult] = useState<boolean | null>(null);
+  const [copied, setCopied] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const handleGenerate = () => {
+    const newNumber = createValidAccountNumberMod11();
+    setGeneratedNumber(newNumber);
+    setCopied(false);
+  };
+
+  const handleValidate = () => {
+    const isValid = validateAccountNoMod11(validationInput);
+    setValidationResult(isValid);
+  };
+
+  const handleCopy = async () => {
+    if (generatedNumber) {
+      await navigator.clipboard.writeText(generatedNumber);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+      <main className="container mx-auto px-4 py-16">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <div className="text-center space-y-4">
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+              Norwegian Account Numbers
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Generate and validate Norwegian bank account numbers using the MOD-11 algorithm
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Generator Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Generate Account Number</CardTitle>
+                <CardDescription>
+                  Create a valid random Norwegian account number
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Button
+                  onClick={handleGenerate}
+                  className="w-full"
+                  size="lg"
+                >
+                  Generate New Number
+                </Button>
+
+                {generatedNumber && (
+                  <div className="space-y-3">
+                    <div className="p-4 bg-muted rounded-lg">
+                      <p className="text-2xl font-mono font-semibold text-center tracking-wider">
+                        {formatAccountNumber(generatedNumber)}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleCopy}
+                        variant="outline"
+                        className="flex-1"
+                      >
+                        {copied ? "Copied!" : "Copy"}
+                      </Button>
+                      <div className="flex-1 p-2 bg-muted rounded-md text-center">
+                        <p className="text-xs text-muted-foreground">Unformatted</p>
+                        <p className="font-mono text-sm">{generatedNumber}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Validator Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Validate Account Number</CardTitle>
+                <CardDescription>
+                  Check if an account number is valid
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="validation-input">Account Number</Label>
+                  <Input
+                    id="validation-input"
+                    placeholder="12345678903 or 1234.56.78903"
+                    value={validationInput}
+                    onChange={(e) => {
+                      setValidationInput(e.target.value);
+                      setValidationResult(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleValidate();
+                      }
+                    }}
+                  />
+                </div>
+
+                <Button
+                  onClick={handleValidate}
+                  className="w-full"
+                  size="lg"
+                >
+                  Validate
+                </Button>
+
+                {validationResult !== null && (
+                  <div
+                    className={`p-4 rounded-lg text-center font-medium ${
+                      validationResult
+                        ? "bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-100"
+                        : "bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-100"
+                    }`}
+                  >
+                    {validationResult ? "✓ Valid Account Number" : "✗ Invalid Account Number"}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Info Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>About MOD-11 Algorithm</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm text-muted-foreground">
+              <p>
+                Norwegian bank account numbers consist of 11 digits where the last digit is a check digit
+                calculated using the MOD-11 algorithm.
+              </p>
+              <div className="space-y-1">
+                <p className="font-semibold text-foreground">How it works:</p>
+                <ul className="list-disc list-inside space-y-1 pl-2">
+                  <li>The first 10 digits are multiplied by weights [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]</li>
+                  <li>The sum is divided by 11 to get the remainder</li>
+                  <li>Check digit = 11 - remainder (or 0 if remainder is 0)</li>
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
+        <p>Norwegian Bank Account Number Generator & Validator</p>
       </footer>
     </div>
   );

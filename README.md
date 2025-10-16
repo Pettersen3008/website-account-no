@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Norwegian Account Number Generator
+
+A Next.js web application for generating and validating Norwegian bank account numbers using the MOD-11 algorithm.
+
+## Features
+
+- **Generate**: Create random valid Norwegian account numbers
+- **Validate**: Check if an account number is valid
+- **Format**: Display numbers in the standard XXXX.XX.XXXXX format
+- **Copy to Clipboard**: Easily copy generated numbers
+- **Dark Mode**: Supports light and dark themes
+- **Responsive**: Works on desktop and mobile devices
+
+## Tech Stack
+
+- **Next.js 15** - React framework with App Router
+- **TypeScript** - Type-safe code
+- **Tailwind CSS** - Utility-first styling
+- **shadcn/ui** - Beautiful, accessible components
+- **Vercel** - Deployment platform
 
 ## Getting Started
 
-First, run the development server:
+### Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+The easiest way to deploy this Next.js app is to use the [Vercel Platform](https://vercel.com/new).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/pettersen3008/website-account-no)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How MOD-11 Works
 
-## Deploy on Vercel
+Norwegian bank account numbers consist of 11 digits where the last digit is a check digit calculated using the MOD-11 algorithm:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. The first 10 digits are multiplied by weights `[5, 4, 3, 2, 7, 6, 5, 4, 3, 2]`
+2. The sum is divided by 11 to get the remainder
+3. Check digit = 11 - remainder (or 0 if remainder is 0)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT
